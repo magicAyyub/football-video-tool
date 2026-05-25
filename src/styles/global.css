@@ -1,0 +1,149 @@
+/* Import des polices Geist - design system de Vercel, très propre */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    background: theme("colors.ink.900");
+    color: theme("colors.ink.100");
+    font-family: theme("fontFamily.sans");
+    font-feature-settings: "ss01", "ss02", "cv01", "cv02", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  /* Scrollbars discrètes */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: theme("colors.ink.600");
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme("colors.ink.500");
+  }
+
+  ::selection {
+    background: theme("colors.electric.500");
+    color: white;
+  }
+
+  button, label, .no-select {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Style natif des contrôles vidéo HTML5 - WebKit */
+  video::-webkit-media-controls-panel {
+    background: linear-gradient(
+      to top,
+      rgba(6, 8, 11, 0.95) 0%,
+      rgba(6, 8, 11, 0.7) 60%,
+      rgba(6, 8, 11, 0) 100%
+    );
+  }
+}
+
+@layer components {
+  /* Boutons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5;
+    @apply px-3 h-8 rounded-md;
+    @apply text-[13px] font-medium;
+    @apply transition-all duration-150 ease-out;
+    @apply border border-transparent;
+    @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-500/40;
+  }
+
+  .btn-primary {
+    @apply bg-electric-500 text-white;
+    @apply hover:bg-electric-400 active:bg-electric-600;
+    @apply shadow-[0_1px_0_0_rgba(255,255,255,0.15)_inset,0_1px_2px_0_rgba(0,0,0,0.3)];
+  }
+
+  .btn-secondary {
+    @apply bg-ink-800 text-ink-100 border-ink-600;
+    @apply hover:bg-ink-700 hover:border-ink-500;
+    @apply active:bg-ink-800;
+  }
+
+  .btn-ghost {
+    @apply bg-transparent text-ink-300;
+    @apply hover:bg-ink-800 hover:text-ink-100;
+  }
+
+  .btn-icon {
+    @apply w-8 h-8 p-0;
+  }
+
+  .panel {
+    @apply bg-ink-850 border border-ink-600 rounded-lg;
+    box-shadow:
+      0 1px 0 0 rgba(255, 255, 255, 0.04) inset,
+      0 0 0 0.5px rgba(255, 255, 255, 0.02);
+  }
+
+  .panel-flat {
+    @apply bg-ink-850 border-y border-ink-600;
+  }
+
+  .kbd {
+    @apply inline-flex items-center justify-center;
+    @apply min-w-[1.5rem] h-6 px-1.5;
+    @apply text-[11px] font-mono font-medium;
+    @apply text-ink-200 bg-ink-800;
+    @apply border border-ink-600 rounded;
+    box-shadow:
+      0 1px 0 0 rgba(0, 0, 0, 0.3),
+      0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 h-5;
+    @apply text-2xs font-mono font-medium uppercase tracking-tracked;
+    @apply rounded;
+  }
+
+  .badge-electric {
+    @apply bg-electric-500/10 text-electric-300 border border-electric-500/20;
+  }
+
+  .badge-pitch {
+    @apply bg-pitch-500/10 text-pitch-400 border border-pitch-500/20;
+  }
+
+  .badge-ember {
+    @apply bg-ember-500/10 text-ember-400 border border-ember-500/20;
+  }
+
+  .badge-muted {
+    @apply bg-ink-800 text-ink-300 border border-ink-600;
+  }
+
+  .section-label {
+    @apply text-2xs font-medium uppercase tracking-tracked-wide;
+    @apply text-ink-400;
+  }
+}
