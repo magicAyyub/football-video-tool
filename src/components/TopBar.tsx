@@ -3,15 +3,16 @@ import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { useVideoStore } from "../stores/videoStore";
 
-/**
- * Réponse de la commande Rust register_video_file.
- */
 interface VideoUrl {
   url: string;
   id: string;
 }
 
-export default function TopBar() {
+interface TopBarProps {
+  onOpenLibrary: () => void;
+}
+
+export default function TopBar({ onOpenLibrary }: TopBarProps) {
   const videoFileName = useVideoStore((s) => s.videoFileName);
   const setVideoSrc = useVideoStore((s) => s.setVideoSrc);
   const clearVideo = useVideoStore((s) => s.clearVideo);
@@ -29,21 +30,16 @@ export default function TopBar() {
         ],
       });
 
-      console.log("[TopBar] fichier sélectionné :", selected);
-
       if (typeof selected === "string") {
         setIsLoading(true);
         try {
-          // Au lieu d'utiliser convertFileSrc (qui produit asset://) on passe
-          // par notre serveur HTTP local qui sert le fichier en HTTP standard
-          // avec support des byte-ranges.
           const result = await invoke<VideoUrl>("register_video_file", {
             path: selected,
           });
           const fileName = selected.split(/[/\\]/).pop() ?? "video";
 
-          console.log("[TopBar] URL HTTP locale :", result.url);
-          setVideoSrc(result.url, fileName);
+          // On passe maintenant aussi le filePath original pour l'ID en DB
+          await setVideoSrc(result.url, fileName, selected);
         } catch (err) {
           console.error("[TopBar] erreur enregistrement fichier :", err);
           alert(`Impossible de charger le fichier : ${err}`);
@@ -68,7 +64,7 @@ export default function TopBar() {
             Football Video Tool
           </span>
           <span className="text-[10px] font-mono uppercase tracking-tracked text-ink-400 mt-0.5">
-            v0.1 · Étape 1
+            v0.2 · Étape 3
           </span>
         </div>
       </div>
@@ -123,6 +119,23 @@ export default function TopBar() {
             </>
           )}
         </button>
+        <button
+          type="button"
+          onClick={onOpenLibrary}
+          className="btn btn-secondary"
+          title="Ouvrir la bibliothèque"
+          aria-label="Ouvrir la bibliothèque"
+        >
+          <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M2 3h4v10H2V3zm5 0h4v10H7V3zm5 0h2v10h-2V3z"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Bibliothèque
+        </button>
       </div>
     </header>
   );
@@ -133,16 +146,8 @@ function Logo() {
     <div className="relative w-8 h-8 rounded-md bg-gradient-to-br from-electric-400 to-electric-600 flex items-center justify-center shadow-lg shadow-electric-500/20">
       <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none">
         <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-        <path
-          d="M12 3l2.5 5.5L12 12l-2.5-3.5L12 3z"
-          fill="currentColor"
-          opacity="0.9"
-        />
-        <path
-          d="M12 21l-2.5-5.5L12 12l2.5 3.5L12 21z"
-          fill="currentColor"
-          opacity="0.6"
-        />
+        <path d="M12 3l2.5 5.5L12 12l-2.5-3.5L12 3z" fill="currentColor" opacity="0.9" />
+        <path d="M12 21l-2.5-5.5L12 12l2.5 3.5L12 21z" fill="currentColor" opacity="0.6" />
       </svg>
       <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
     </div>

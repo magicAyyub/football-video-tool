@@ -7,7 +7,11 @@ interface VideoUrl {
   id: string;
 }
 
-export default function EmptyState() {
+interface EmptyStateProps {
+  onOpenLibrary: () => void;
+}
+
+export default function EmptyState({ onOpenLibrary }: EmptyStateProps) {
   const setVideoSrc = useVideoStore((s) => s.setVideoSrc);
 
   const handleOpenFile = async () => {
@@ -26,7 +30,7 @@ export default function EmptyState() {
           path: selected,
         });
         const fileName = selected.split(/[/\\]/).pop() ?? "video";
-        setVideoSrc(result.url, fileName);
+        setVideoSrc(result.url, fileName, selected);
       }
     } catch (err) {
       console.error("[EmptyState] erreur ouverture :", err);
@@ -83,6 +87,22 @@ export default function EmptyState() {
               />
             </svg>
             Ouvrir une vidéo
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenLibrary}
+            className="btn btn-secondary mt-3 h-10 px-5 text-sm"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+              <path
+                d="M2 3h4v10H2V3zm5 0h4v10H7V3zm5 0h2v10h-2V3z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+              />
+            </svg>
+            Ou parcourez la bibliothèque
           </button>
 
           <p className="mt-3 text-[11px] font-mono text-ink-500">
