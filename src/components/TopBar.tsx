@@ -2,6 +2,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { useState } from "react";
 import { useVideoStore } from "../stores/videoStore";
+import { Tooltip } from "./Tooltip";
 
 interface VideoUrl {
   url: string;
@@ -22,83 +23,87 @@ export default function TopBar({ onOpenLibrary }: TopBarProps) {
     try {
       const selected = await open({
         multiple: false,
-        filters: [
-          {
-            name: "Vidéo",
-            extensions: ["mp4", "mkv", "mov", "avi", "webm", "m4v"],
-          },
-        ],
+        filters: [{ name: "Vidéo", extensions: ["mp4", "mkv", "mov", "avi", "webm", "m4v"] }],
       });
 
       if (typeof selected === "string") {
         setIsLoading(true);
         try {
-          const result = await invoke<VideoUrl>("register_video_file", {
-            path: selected,
-          });
+          const result = await invoke<VideoUrl>("register_video_file", { path: selected });
           const fileName = selected.split(/[/\\]/).pop() ?? "video";
-
-          // On passe maintenant aussi le filePath original pour l'ID en DB
           await setVideoSrc(result.url, fileName, selected);
         } catch (err) {
-          console.error("[TopBar] erreur enregistrement fichier :", err);
+          console.error("[TopBar] erreur:", err);
           alert(`Impossible de charger le fichier : ${err}`);
         } finally {
           setIsLoading(false);
         }
       }
     } catch (err) {
-      console.error("[TopBar] erreur ouverture dialog :", err);
+      console.error("[TopBar] erreur dialog:", err);
     }
   };
 
   return (
-    <header className="h-14 flex items-center justify-between px-5 border-b border-ink-600 bg-ink-850 relative shrink-0">
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-electric-500/30 to-transparent" />
+    <header className="h-12 flex items-center justify-between px-4 border-b border-ink-700/80 bg-ink-900 relative shrink-0">
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-ink-600/50 to-transparent" />
 
-      <div className="flex items-center gap-4">
+      {/* Logo + nom */}
+      <div className="flex items-center gap-3">
         <Logo />
-        <div className="h-5 w-px bg-ink-600" />
-        <div className="flex flex-col leading-none">
-          <span className="text-[13px] font-semibold tracking-tight text-ink-50">
-            Football Video Tool
-          </span>
-          <span className="text-[10px] font-mono uppercase tracking-tracked text-ink-400 mt-0.5">
-            v0.2 · Étape 3
-          </span>
-        </div>
+        <span className="text-[13px] font-semibold text-ink-100 tracking-tight">
+          Football Video Tool
+        </span>
       </div>
 
-      <div className="flex items-center gap-3">
-        {videoFileName && (
-          <div className="flex items-center gap-3 px-3 py-1.5 rounded-md bg-ink-800 border border-ink-600 max-w-md">
-            <div className="w-1.5 h-1.5 rounded-full bg-pitch-500 animate-pulse-soft shrink-0" />
-            <span className="text-[12px] font-mono text-ink-200 truncate">
-              {videoFileName}
-            </span>
+      {/* Centre : fichier ouvert */}
+      {videoFileName && (
+        <div className="absolute left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-1.5 rounded-md bg-ink-800/70 border border-ink-700 max-w-sm">
+          <div
+            className="w-1.5 h-1.5 rounded-full bg-pitch-500 shrink-0"
+            style={{ boxShadow: "0 0 5px rgb(34 197 94 / 0.5)" }}
+          />
+          <span className="text-[12px] text-ink-300 truncate font-mono">
+            {videoFileName}
+          </span>
+          <Tooltip label="Fermer la vidéo" side="bottom">
             <button
               type="button"
               onClick={clearVideo}
-              className="text-ink-400 hover:text-ember-400 transition-colors shrink-0"
-              title="Fermer la vidéo"
+              className="text-ink-500 hover:text-ink-200 transition-colors shrink-0 ml-1"
               aria-label="Fermer la vidéo"
             >
-              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M4 4l8 8M12 4l-8 8"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
+              <svg className="w-3.5 h-3.5" viewBox="0 0 14 14" fill="none">
+                <path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
               </svg>
             </button>
-          </div>
-        )}
+          </Tooltip>
+        </div>
+      )}
+
+      {/* Actions droite */}
+      <div className="flex items-center gap-2">
+        <Tooltip label="Bibliothèque des matchs" side="bottom">
+          <button
+            type="button"
+            onClick={onOpenLibrary}
+            className="flex items-center gap-2 h-8 px-3 rounded-md text-[12px] font-medium text-ink-300 hover:text-ink-100 hover:bg-ink-800 border border-transparent hover:border-ink-700 transition-all"
+          >
+            <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="3" width="3" height="10" rx="1" stroke="currentColor" strokeWidth="1.3" />
+              <rect x="6.5" y="3" width="3" height="10" rx="1" stroke="currentColor" strokeWidth="1.3" />
+              <rect x="11" y="3" width="3" height="10" rx="1" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+            Bibliothèque
+          </button>
+        </Tooltip>
+
         <button
           type="button"
           onClick={handleOpenFile}
-          className="btn btn-primary"
           disabled={isLoading}
+          className="flex items-center gap-2 h-8 px-3 rounded-md text-[12px] font-medium bg-electric-500 hover:bg-electric-400 active:bg-electric-600 text-white disabled:opacity-50 transition-all"
+          style={{ boxShadow: "0 1px 6px rgba(0,120,255,0.3)" }}
         >
           {isLoading ? (
             <>
@@ -108,33 +113,11 @@ export default function TopBar({ onOpenLibrary }: TopBarProps) {
           ) : (
             <>
               <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M2.5 5.5A1.5 1.5 0 014 4h2.5L8 5.5h4a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0112 13.5H4A1.5 1.5 0 012.5 12V5.5z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                />
+                <path d="M2.5 5.5A1.5 1.5 0 014 4h2.5L8 5.5h4a1.5 1.5 0 011.5 1.5v5A1.5 1.5 0 0112 13.5H4A1.5 1.5 0 012.5 12V5.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
               </svg>
               Ouvrir une vidéo
             </>
           )}
-        </button>
-        <button
-          type="button"
-          onClick={onOpenLibrary}
-          className="btn btn-secondary"
-          title="Ouvrir la bibliothèque"
-          aria-label="Ouvrir la bibliothèque"
-        >
-          <svg className="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
-            <path
-              d="M2 3h4v10H2V3zm5 0h4v10H7V3zm5 0h2v10h-2V3z"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Bibliothèque
         </button>
       </div>
     </header>
@@ -143,13 +126,23 @@ export default function TopBar({ onOpenLibrary }: TopBarProps) {
 
 function Logo() {
   return (
-    <div className="relative w-8 h-8 rounded-md bg-gradient-to-br from-electric-400 to-electric-600 flex items-center justify-center shadow-lg shadow-electric-500/20">
-      <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none">
-        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M12 3l2.5 5.5L12 12l-2.5-3.5L12 3z" fill="currentColor" opacity="0.9" />
-        <path d="M12 21l-2.5-5.5L12 12l2.5 3.5L12 21z" fill="currentColor" opacity="0.6" />
+    <div
+      className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+      style={{
+        background: "linear-gradient(135deg, #1a5fff 0%, #0040cc 100%)",
+        boxShadow: "0 1px 8px rgba(0,96,255,0.35), inset 0 1px 0 rgba(255,255,255,0.15)",
+      }}
+    >
+      <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none">
+        <polygon
+          points="8,2 13.5,5 13.5,11 8,14 2.5,11 2.5,5"
+          stroke="white"
+          strokeWidth="1.2"
+          fill="none"
+          opacity="0.85"
+        />
+        <circle cx="8" cy="8" r="1.8" fill="white" opacity="0.95" />
       </svg>
-      <div className="absolute inset-0 rounded-md ring-1 ring-inset ring-white/10" />
     </div>
   );
 }

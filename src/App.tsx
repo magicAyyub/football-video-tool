@@ -7,6 +7,7 @@ import CreateClipModal from "./components/CreateClipModal";
 import ClipsSidebar from "./components/ClipsSidebar";
 import ClipsTimeline from "./components/ClipsTimeline";
 import LibraryView from "./components/LibraryView";
+import { ToastContainer } from "./components/useToast";
 import { useVideoStore } from "./stores/videoStore";
 import { useKeyboardShortcuts } from "./hooks/useKeyboardShortcuts";
 
@@ -18,26 +19,22 @@ export default function App() {
   useKeyboardShortcuts();
 
   return (
-    <div className="h-screen flex flex-col bg-ink-900 text-ink-100">
+    <div className="h-screen flex flex-col bg-ink-950 text-ink-100">
       <TopBar onOpenLibrary={() => setShowLibrary(true)} />
 
       <main className="flex-1 flex overflow-hidden relative min-h-0">
         {videoSrc ? (
           <>
             <div className="flex-1 flex flex-col min-w-0">
-              <div className="flex-1 flex items-center justify-center bg-ink-950 p-4 min-h-0">
-                <div className="relative w-full h-full max-w-full max-h-full">
-                  <div className="absolute -inset-px rounded-lg bg-gradient-to-b from-ink-700 to-ink-800 opacity-40 blur-sm" />
-                  <div className="relative w-full h-full rounded-md overflow-hidden bg-ink-950 ring-1 ring-ink-700 shadow-2xl">
+              <div className="flex-1 flex items-center justify-center bg-ink-950 p-3 min-h-0">
+                <div className="relative w-full h-full">
+                  <div className="relative w-full h-full rounded-lg overflow-hidden bg-black ring-1 ring-ink-700/50 shadow-2xl">
                     <VideoPlayer src={videoSrc} fileName={videoFileName} />
                   </div>
                 </div>
               </div>
-
-              {/* Timeline sous la vidéo */}
               <ClipsTimeline />
             </div>
-
             <ClipsSidebar />
           </>
         ) : (
@@ -46,8 +43,8 @@ export default function App() {
       </main>
 
       <StatusBar />
-
       <CreateClipModal />
+      <ToastContainer />
 
       {showLibrary && <LibraryView onClose={() => setShowLibrary(false)} />}
     </div>
